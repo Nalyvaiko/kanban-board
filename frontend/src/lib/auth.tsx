@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
+import { loadCurrentUser, onSessionExpired } from "@/lib/session";
 import { api } from "@/services";
 import type { User } from "@/services";
 
@@ -21,14 +22,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
-    const current = await api.getCurrentUser();
-    setUser(current);
-    setLoading(false);
+    try {
+      setUser(await loadCurrentUser(api.getCurrentUser));
+    } finally {
+      // Always leave the loading state - otherwise one failed request
+      // (backend down, network blip) leaves the app on its loading
+      // screen forever.
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  // The server stopped accepting our token mid-session: drop the user so
+  // the app shell redirects to sign-in (see session.ts).
+  useEffect(() => onSessionExpired(() => setUser(null)), []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -40,8 +50,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(await api.register({ name, email, password })),
       signInWithGoogle: async () => setUser(await api.loginWithGoogle()),
       signOut: async () => {
-        await api.logout();
-        setUser(null);
+        try {
+          await api.logout();
+        } finally {
+          setUser(null);
+        }
       },
     }),
     [user, loading, refresh],

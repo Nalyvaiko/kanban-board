@@ -1,3 +1,5 @@
+import { emitSessionExpired } from "@/lib/session";
+
 import type { JiraApi, TaskRelationView } from "../api";
 import { ApiError } from "../types";
 import type {
@@ -90,12 +92,27 @@ async function request<T>(
   if (response.status === 204) return undefined as T;
 
   const text = await response.text();
-  const data = text ? JSON.parse(text) : null;
+  let data: unknown = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    // Not JSON - e.g. a proxy's HTML 502 page. Only an error response can
+    // be like this; fall through to the statusText message below.
+    if (response.ok) throw new ApiError("The server sent an unreadable response", response.status);
+  }
+
+  if (response.status === 401 && token) {
+    // The token we sent is no longer accepted: forget it and tell the app,
+    // so it signs out instead of failing every request from here on.
+    setToken(null);
+    emitSessionExpired();
+  }
 
   if (!response.ok) {
-    const detail = (data && (data.detail ?? data)) || {};
-    const message =
-      typeof detail.message === "string" ? detail.message : response.statusText || "Request failed";
+    // `{message, status}` today; older backends wrapped it in `detail`.
+    const body = (data ?? {}) as { message?: unknown; detail?: { message?: unknown } };
+    const raw = body.message ?? body.detail?.message;
+    const message = typeof raw === "string" ? raw : response.statusText || "Request failed";
     throw new ApiError(message, response.status);
   }
   return data as T;
@@ -125,13 +142,21 @@ export class HttpJiraApi implements JiraApi {
   }
 
   async logout(): Promise<void> {
-    await request<void>("POST", "/auth/logout");
-    setToken(null);
+    try {
+      await request<void>("POST", "/auth/logout");
+    } finally {
+      // Signing out must work locally even if the server can't be reached.
+      setToken(null);
+    }
   }
 
   async getCurrentUser(): Promise<User | null> {
     if (!getToken()) return null;
-    return request<User | null>("GET", "/auth/me");
+    const user = await request<User | null>("GET", "/auth/me");
+    // /auth/me answers null (not 401) for a token it doesn't recognise -
+    // drop it rather than resending a dead token on every page load.
+    if (user === null) setToken(null);
+    return user;
   }
 
   async updateProfile(input: { name: string }): Promise<User> {
