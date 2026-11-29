@@ -26,6 +26,9 @@ jobs:
       - name: pytest
         working-directory: backend
         run: uv run pytest
+      # Stdlib-only, like on-call-engineer/poll.py itself - no install step.
+      - name: On-call responder tests
+        run: python3 -m unittest discover -s on-call-engineer
 
   # -- Runs in parallel with backend-tests. --------------------------------
   frontend-tests:
