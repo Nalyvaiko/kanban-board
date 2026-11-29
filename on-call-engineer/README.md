@@ -36,6 +36,8 @@ actually is (`http://localhost:3000` by default, for the local
 | `REPO_DIR` | this repo's own root | Working directory handed to the agent - where it actually looks for the code to investigate |
 | `AGENT_COMMAND` | `claude -p` | The headless agent to dispatch to - the alert's full prompt is appended as its last argument |
 | `STATE_FILE` / `LOG_FILE` | `on-call-engineer/state.json` / `dispatch.log` | Where this script tracks what it has already dispatched, and its own log |
+| `MAX_CONCURRENT_AGENTS` | `1` | How many agents may run at once. Every agent works in the same `REPO_DIR` checkout, so more than one can overwrite each other's edits - raise it only if each agent gets its own checkout |
+| `REDISPATCH_COOLDOWN_SECONDS` | `1800` | Minimum time between two dispatches for the same alert (fingerprint), so a flapping alert doesn't start a new agent every few minutes. `0` disables it |
 
 ## What actually happens
 
@@ -60,7 +62,9 @@ since triage can take far longer than a minute. The agent's own output
 goes to `on-call-engineer/agent-<fingerprint>-<timestamp>.log`.
 
 An incident is dispatched once, not once per minute it stays firing -
-`state.json` is what remembers that.
+`state.json` is what remembers that. Each tick also collects agents
+that have finished (logging their exit code), so they don't pile up as
+zombie processes.
 
 **Expected behavior in the cases that aren't the happy path:**
 
@@ -71,9 +75,32 @@ An incident is dispatched once, not once per minute it stays firing -
   `PATH` in whatever environment runs this script): logged, and
   `state.json` is *not* updated for that incident - the next poll tick
   retries dispatching it, rather than silently giving up on it forever.
-- **Several alerts are firing at once**: each gets its own independent
-  `dispatch()` call and its own agent process and log file - one
-  alert's agent run has no bearing on another's.
+- **Several alerts are firing at once** (one outage often trips several
+  rules): at most `MAX_CONCURRENT_AGENTS` (default 1) agents run at a
+  time, since they all share one checkout. The rest are logged as
+  waiting and dispatched on a later tick, once a slot frees up - if
+  they're still firing by then; an alert that resolves while waiting is
+  dropped.
+- **An alert flaps** (fires, resolves, fires again): each firing is a
+  new incident, but the same alert isn't dispatched again within
+  `REDISPATCH_COOLDOWN_SECONDS` (default 30 minutes) of its last
+  dispatch. If it's still firing when the cooldown ends, it is
+  dispatched then.
+- **`state.json` is corrupt or unreadable**: logged and ignored - the
+  script starts with empty state rather than refusing to start (worst
+  case, an incident already dispatched is dispatched once more).
+- **The script restarts while agents are running**: it doesn't track
+  agents across restarts, so those keep running unsupervised and don't
+  count towards `MAX_CONCURRENT_AGENTS`.
+
+## Tests
+
+```sh
+python3 -m unittest discover -s on-call-engineer
+```
+
+Stdlib only, like the script. No Grafana or agent needed: alerts are
+passed in directly and agent processes are faked.
 
 ## Before pointing this at a real alert
 
