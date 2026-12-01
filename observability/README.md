@@ -188,7 +188,28 @@ environment's data in, filtered by the dashboard's Environment dropdown
    that environment's app just doesn't send telemetry, same as any
    local run with `OTEL_EXPORTER_OTLP_ENDPOINT` unset.
 
-3. **Updating this stack later** (a `docker-compose.yaml`/collector-
+3. **Only accept telemetry from the app instances.** OTLP has no
+   authentication, so by default (`OtlpSourceCidr=0.0.0.0/0`) anyone on
+   the internet can write metrics/logs/traces here - enough to fire
+   alerts, and alerts can start the on-call agent (`on-call-engineer/`).
+   Once both app stacks exist, scope the OTLP ports to their Elastic IPs
+   (each app stack's `InstancePublicIp` output):
+
+   ```sh
+   aws cloudformation deploy \
+     --template-file cloudformation/observability.yaml \
+     --stack-name kanban-board-observability \
+     --parameter-overrides \
+         OtlpSourceCidr=<dev InstancePublicIp>/32 \
+         OtlpSourceCidr2=<prod InstancePublicIp>/32 \
+     --capabilities CAPABILITY_NAMED_IAM
+   ```
+
+   Parameters you don't pass keep their current values (including
+   `GrafanaAdminPassword`). This only changes the security group - no
+   instance replacement.
+
+4. **Updating this stack later** (a `docker-compose.yaml`/collector-
    config change, say) - there's no CI job for this one, since it's
    infrequent and config-only:
 
@@ -203,13 +224,15 @@ environment's data in, filtered by the dashboard's Environment dropdown
    section.
 
 **What's different from local here**: only Grafana (3000) and the
-collector's OTLP ports (4317/4318) are open to the internet -
-Prometheus/Loki/Tempo's own ports are not, unlike local `docker compose
-up`'s defaults (see the Notes below on why, and `cloudformation/
+collector's OTLP ports (4317/4318) are reachable from outside - the OTLP
+ports from `OtlpSourceCidr`/`OtlpSourceCidr2` only, once step 3 is done -
+and Prometheus/Loki/Tempo's own ports are not, unlike local `docker
+compose up`'s defaults (see the Notes below on why, and `cloudformation/
 observability.yaml`'s security group for the exact reasoning). Grafana
 also gets a real admin password instead of the default `admin`/`admin`,
 since this instance - unlike a laptop - is reachable by anyone who
-finds its IP.
+finds its IP. The instance also requires IMDSv2 for its metadata
+service, with a hop limit of 1 so containers can't reach it.
 
 ## Notes
 

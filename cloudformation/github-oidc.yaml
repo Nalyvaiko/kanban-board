@@ -150,6 +150,9 @@ Resources:
                   - ec2:DetachVolume
                   - ec2:DescribeInstanceStatus
                   - ec2:DescribeKeyPairs
+                  # For requiring IMDSv2 on the app instance (MetadataOptions
+                  # in template.yaml) - CloudFormation applies that in place.
+                  - ec2:ModifyInstanceMetadataOptions
                 Resource: "*"
 
               - Sid: PassInstanceRoleToEc2
