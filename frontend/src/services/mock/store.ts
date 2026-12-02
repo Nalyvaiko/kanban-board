@@ -240,7 +240,13 @@ export function seedDatabase(): Database {
         role: "admin",
         createdAt: nowIso(),
       },
-      { id: uid("pm"), projectId: project.id, userId: john.id, role: "member", createdAt: nowIso() },
+      {
+        id: uid("pm"),
+        projectId: project.id,
+        userId: john.id,
+        role: "member",
+        createdAt: nowIso(),
+      },
       {
         id: uid("pm"),
         projectId: project.id,

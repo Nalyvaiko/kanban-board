@@ -36,7 +36,8 @@ import type {
 // page, which is always right here since the backend serves this
 // frontend itself (see backend/src/kanban_backend/main.py).
 const BASE_URL =
-  import.meta.env["VITE_API_BASE_URL"] ?? (import.meta.env.DEV ? "http://localhost:8000/api" : "/api");
+  import.meta.env["VITE_API_BASE_URL"] ??
+  (import.meta.env.DEV ? "http://localhost:8000/api" : "/api");
 const TOKEN_KEY = "kanban_auth_token";
 
 function getToken(): string | null {
@@ -350,7 +351,11 @@ export class HttpJiraApi implements JiraApi {
     return request("GET", `/tasks/${taskId}/relations`);
   }
 
-  addRelation(taskId: string, relatedTaskId: string, type: RelationType): Promise<TaskRelationView> {
+  addRelation(
+    taskId: string,
+    relatedTaskId: string,
+    type: RelationType,
+  ): Promise<TaskRelationView> {
     return request("POST", `/tasks/${taskId}/relations`, { body: { relatedTaskId, type } });
   }
 

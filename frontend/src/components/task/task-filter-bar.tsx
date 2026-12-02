@@ -57,7 +57,9 @@ export function TaskFilterBar({
         aria-label="Filter by priority"
         className={selectClass}
         value={filters.priority ?? ""}
-        onChange={(e) => set({ priority: (e.target.value || undefined) as TaskFilters["priority"] })}
+        onChange={(e) =>
+          set({ priority: (e.target.value || undefined) as TaskFilters["priority"] })
+        }
       >
         <option value="">Any priority</option>
         {PRIORITIES.map((p) => (
