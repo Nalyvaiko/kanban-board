@@ -36,7 +36,9 @@ def _slugify_key(name: str) -> str:
 
 @router.get("/projects", response_model=list[Project])
 def list_projects(user: User = Depends(auth.get_current_user)) -> list[Project]:
-    return store.projects.where(Project.id.in_(store.project_ids_for_user(user.id)))
+    return store.projects.where(
+        Project.id.in_(store.project_ids_for_user(user.id)), order_by=(Project.createdAt, Project.id)
+    )
 
 
 @router.post("/projects", status_code=201, response_model=Project)

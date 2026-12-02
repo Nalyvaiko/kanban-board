@@ -11,4 +11,4 @@ router = APIRouter(tags=["Users"])
 
 @router.get("/users", response_model=list[User])
 def list_users(_: User = Depends(auth.get_current_user)) -> list[User]:
-    return list(store.users.values())
+    return store.users.where(order_by=(User.name, User.id))
