@@ -14,9 +14,11 @@ router = APIRouter(tags=["Dashboard"])
 @router.get("/dashboard", response_model=DashboardData)
 def get_dashboard(user: User = Depends(auth.get_current_user)) -> DashboardData:
     project_ids = store.project_ids_for_user(user.id)
-    projects = store.projects.where(Project.id.in_(project_ids))
+    projects = store.projects.where(Project.id.in_(project_ids), order_by=(Project.createdAt, Project.id))
 
-    my_tasks = store.tasks.where(Task.projectId.in_(project_ids), Task.assigneeId == user.id)
+    my_tasks = store.tasks.where(
+        Task.projectId.in_(project_ids), Task.assigneeId == user.id, order_by=(Task.createdAt, Task.id)
+    )
     overdue_tasks = [t for t in my_tasks if _is_overdue(t.dueDate, datetime.now(UTC).date())]
 
     return DashboardData(projects=projects, myTasks=my_tasks, overdueTasks=overdue_tasks)
