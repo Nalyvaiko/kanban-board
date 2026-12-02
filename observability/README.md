@@ -89,8 +89,21 @@ the other (and union them back together when filtering by both/"All").
 
 ## Alerting
 
-One Grafana-managed alert rule is provisioned (`grafana/provisioning/
-alerting/`): **Repeated task creation failures**, which fires when
+Two Grafana-managed alert rules are provisioned (`grafana/provisioning/
+alerting/`).
+
+**High server error rate** fires when more than 5% of requests get a 5xx
+response over 5 minutes, sustained for 5 minutes - only with real traffic
+behind it (at least ~15 requests in the window), so one failed request
+on an idle night doesn't page anyone. It's built on the HTTP server
+histogram the FastAPI instrumentation records for every request
+(`http_server_duration_milliseconds_count`, by `http_status_code`), so it
+covers every endpoint, not just one. Unlike the rule below, it hasn't yet
+been verified by firing it against a live stack: to do so, make the app
+return 5xx (e.g. stop the database so `/api/health` returns 503) while
+sending steady traffic, and watch the rule go Pending, then Firing.
+
+**Repeated task creation failures** fires when
 `task_creation_failures_total` shows more than 5 failures within a
 trailing 5-minute window, sustained for 2 minutes. Both numbers are
 chosen, not arbitrary - see rules.yaml's own comment, which also
