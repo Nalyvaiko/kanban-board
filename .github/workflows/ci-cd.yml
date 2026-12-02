@@ -29,6 +29,15 @@ jobs:
       # Stdlib-only, like on-call-engineer/poll.py itself - no install step.
       - name: On-call responder tests
         run: python3 -m unittest discover -s on-call-engineer
+      # The only test of the real file-based SQLite locking path (BEGIN
+      # IMMEDIATE in db.py) - the pytest step above uses an in-memory DB,
+      # which can't exercise it. See docs/testing.md. Same command as
+      # `make test-concurrency`; without DATABASE_URL it would just skip.
+      - name: SQLite concurrency test
+        working-directory: backend
+        env:
+          DATABASE_URL: sqlite:///.concurrency-test.db
+        run: uv run pytest tests_concurrency/
 
   # -- Runs in parallel with backend-tests. --------------------------------
   frontend-tests:

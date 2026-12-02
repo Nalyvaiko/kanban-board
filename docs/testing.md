@@ -60,7 +60,9 @@ can.
 
 `.github/workflows/ci-cd.yml` runs backend and frontend tests in parallel, then
 integration and e2e tests against the real compose stack, on every push and pull
-request - only once all of that passes does `deploy-dev` run.
+request - only once all of that passes does `deploy-dev` run. The backend job
+also runs the SQLite concurrency test above (as its own step, with
+`DATABASE_URL` pointed at a file, the same as `make test-concurrency`).
 
 ## Verifying infrastructure and observability work
 
