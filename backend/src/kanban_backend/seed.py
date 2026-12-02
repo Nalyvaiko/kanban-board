@@ -1,16 +1,24 @@
 """Seeds the in-memory store with demo data so the frontend has something to
 show immediately after the backend starts, with no manual setup.
 
-Seeded accounts (all use the password `password123`):
+Seeded accounts:
 
+  carol@example.com  - viewer on "Website Redesign"; password `password123`
+                       (the public, read-only demo account - see README)
   alice@example.com  - admin on "Website Redesign", member on "Mobile App"
   bob@example.com    - member on "Website Redesign", admin on "Mobile App"
-  carol@example.com  - viewer on "Website Redesign"
   dave@example.com   - no project membership; has a pending invitation
+
+Alice, Bob and Dave can change things, so they must not share a password
+that's published in this (public) repo. Their password is
+DEMO_PRIVATE_PASSWORD if that's set - the integration/e2e test stacks set
+it - and otherwise a random one nobody knows.
 """
 
 from __future__ import annotations
 
+import os
+import secrets
 from datetime import UTC, datetime, timedelta
 
 from . import auth
@@ -36,7 +44,40 @@ from .models import (
 from .store import Store, new_id
 
 DEFAULT_COLUMN_NAMES = ["To Do", "In Progress", "Review", "Done"]
+
+# The published, read-only demo account and its password.
 DEMO_PASSWORD = "password123"
+PUBLIC_DEMO_EMAIL = "carol@example.com"
+PRIVATE_DEMO_EMAILS = ("alice@example.com", "bob@example.com", "dave@example.com")
+
+
+def private_demo_password() -> str:
+    """Password for the seeded accounts that can change things."""
+    return os.environ.get("DEMO_PRIVATE_PASSWORD") or secrets.token_urlsafe(24)
+
+
+def lock_private_demo_accounts(db: Store) -> list[str]:
+    """Move already-seeded private demo accounts off the published password.
+
+    Databases seeded before these accounts got their own password still
+    let anyone sign in as Alice (an admin) with `password123`. For each such
+    account, set a new password (see `private_demo_password`) and end its
+    existing sessions. A no-op once done, or when DEMO_PRIVATE_PASSWORD is
+    deliberately `password123` (the test stacks). Returns the emails changed.
+    """
+    if os.environ.get("DEMO_PRIVATE_PASSWORD") == DEMO_PASSWORD:
+        return []
+    changed = []
+    for email in PRIVATE_DEMO_EMAILS:
+        user = db.find_user_by_email(email)
+        stored = db.credentials.get(user.id) if user else None
+        if stored is None or not auth.verify_password(DEMO_PASSWORD, stored):
+            continue
+        db.credentials[user.id] = auth.hash_password(private_demo_password())
+        for token in db.tokens_for_user(user.id):
+            auth.revoke_token(token, db)
+        changed.append(email)
+    return changed
 
 
 def _iso(dt: datetime) -> str:
@@ -66,7 +107,8 @@ def seed_demo_data(db: Store) -> None:
             createdAt=_iso(now),
         )
         db.users[user.id] = user
-        db.credentials[user.id] = auth.hash_password(DEMO_PASSWORD)
+        password = DEMO_PASSWORD if email == PUBLIC_DEMO_EMAIL else private_demo_password()
+        db.credentials[user.id] = auth.hash_password(password)
         return user
 
     alice = make_user("Alice Anderson", "alice@example.com", "#f97316")

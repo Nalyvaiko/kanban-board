@@ -7,6 +7,7 @@ imports the backend's Python code.
 
 from __future__ import annotations
 
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -20,8 +21,12 @@ STARTUP_TIMEOUT_SECONDS = 90
 
 
 def compose(*args: str, check: bool = True) -> subprocess.CompletedProcess:
+    # The seeded admin/member demo accounts only get the well-known demo
+    # password when DEMO_PRIVATE_PASSWORD says so (see backend seed.py) -
+    # these tests sign in as them.
+    env = {**os.environ, "DEMO_PRIVATE_PASSWORD": "password123"}
     return subprocess.run(
-        ["docker", "compose", *args], cwd=REPO_ROOT, check=check, capture_output=True, text=True
+        ["docker", "compose", *args], cwd=REPO_ROOT, check=check, capture_output=True, text=True, env=env
     )
 
 
