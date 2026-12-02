@@ -14,7 +14,10 @@ export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
       { title: "Dashboard — Mini Jira" },
-      { name: "description", content: "Your projects, assigned tasks and overdue work at a glance." },
+      {
+        name: "description",
+        content: "Your projects, assigned tasks and overdue work at a glance.",
+      },
       { property: "og:title", content: "Dashboard — Mini Jira" },
       { property: "og:description", content: "See what is assigned to you and what is overdue." },
     ],
@@ -78,8 +81,7 @@ function DashboardPage() {
                   params={{ projectId: p.id }}
                   className="block rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-secondary"
                 >
-                  <span className="font-mono text-xs text-muted-foreground">{p.key}</span>{" "}
-                  {p.name}
+                  <span className="font-mono text-xs text-muted-foreground">{p.key}</span> {p.name}
                 </Link>
               </li>
             ))}
@@ -142,7 +144,9 @@ function TaskList({
             >
               <span className="font-mono text-xs text-muted-foreground">{t.key}</span>
               <span className="truncate">{t.title}</span>
-              <span className={`ml-auto rounded px-1.5 py-0.5 text-[10px] ${priorityStyles[t.priority]}`}>
+              <span
+                className={`ml-auto rounded px-1.5 py-0.5 text-[10px] ${priorityStyles[t.priority]}`}
+              >
                 {overdue ? formatDate(t.dueDate) : t.priority}
               </span>
             </Link>

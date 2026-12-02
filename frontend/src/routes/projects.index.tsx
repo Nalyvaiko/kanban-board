@@ -35,7 +35,10 @@ export const Route = createFileRoute("/projects/")({
 });
 
 function ProjectsPage() {
-  const { data: projects = [] } = useQuery({ queryKey: qk.projects, queryFn: () => api.listProjects() });
+  const { data: projects = [] } = useQuery({
+    queryKey: qk.projects,
+    queryFn: () => api.listProjects(),
+  });
 
   return (
     <div className="space-y-6">

@@ -1,6 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { KanbanSquare, LayoutDashboard, LogOut, FolderKanban, User as UserIcon } from "lucide-react";
+import {
+  KanbanSquare,
+  LayoutDashboard,
+  LogOut,
+  FolderKanban,
+  User as UserIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
 

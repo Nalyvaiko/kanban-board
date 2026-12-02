@@ -23,7 +23,10 @@ export const Route = createFileRoute("/projects/$projectId/list")({
       { title: "Task list — Mini Jira" },
       { name: "description", content: "All project tasks in a searchable, filterable table." },
       { property: "og:title", content: "Task list — Mini Jira" },
-      { property: "og:description", content: "Browse every task with filters for status, assignee, priority and labels." },
+      {
+        property: "og:description",
+        content: "Browse every task with filters for status, assignee, priority and labels.",
+      },
     ],
   }),
   component: ListPage,
@@ -82,9 +85,7 @@ function ListPage() {
                 <TableRow
                   key={t.id}
                   className="cursor-pointer"
-                  onClick={() =>
-                    void navigate({ to: ".", search: { task: t.id }, replace: false })
-                  }
+                  onClick={() => void navigate({ to: ".", search: { task: t.id }, replace: false })}
                 >
                   <TableCell className="font-mono text-xs">{t.key}</TableCell>
                   <TableCell className="font-medium">{t.title}</TableCell>
@@ -95,7 +96,9 @@ function ListPage() {
                   </TableCell>
                   <TableCell>{columnName(t.columnId)}</TableCell>
                   <TableCell>
-                    <span className={`rounded px-1.5 py-0.5 text-[11px] ${priorityStyles[t.priority]}`}>
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[11px] ${priorityStyles[t.priority]}`}
+                    >
                       {t.priority}
                     </span>
                   </TableCell>
