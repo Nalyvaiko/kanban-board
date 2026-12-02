@@ -57,4 +57,9 @@ aws ecr get-login-password --region "$REGION" \
 } > .env
 
 docker compose pull app
-docker compose up -d
+# --wait: don't report success until every service's healthcheck passes
+# (the app's is in the Dockerfile, the db's in docker-compose.yml). A
+# container that starts but never becomes healthy now fails this deploy
+# command - with compose's own error in its output - instead of looking
+# fine here and only failing the pipeline's later HTTP check.
+docker compose up -d --wait --wait-timeout 180

@@ -41,7 +41,9 @@ def wait_until_healthy(timeout: float = STARTUP_TIMEOUT_SECONDS) -> None:
 
 @pytest.fixture(scope="session", autouse=True)
 def compose_stack():
-    result = compose("up", "-d", "--build")
+    # --wait: also proves the image's HEALTHCHECK works, the same way
+    # deploy-app.sh relies on it.
+    result = compose("up", "-d", "--build", "--wait", "--wait-timeout", "180")
     if result.returncode != 0:
         raise RuntimeError(f"docker compose up failed:\n{result.stdout}\n{result.stderr}")
     try:

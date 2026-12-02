@@ -64,4 +64,11 @@ VOLUME ["/data"]
 
 EXPOSE 8000
 
+# Lets Docker (and `docker compose up --wait`, which deploy-app.sh uses)
+# know whether the app is actually serving, not just whether the process
+# exists: /api/health also checks the database. Uses the image's own
+# python3 - no curl/wget needed in the image for this.
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
+    CMD ["python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
+
 CMD [".venv/bin/uvicorn", "kanban_backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
