@@ -100,26 +100,47 @@ def create_app() -> FastAPI:
         app.include_router(router, prefix="/api")
 
     if FRONTEND_DIR.is_dir():
-        app.mount("/assets", StaticFiles(directory=FRONTEND_DIR / "assets"), name="frontend-assets")
-
-        @app.get("/{full_path:path}", include_in_schema=False)
-        async def serve_frontend(full_path: str) -> FileResponse:
-            # This catches literally any unmatched path, including ones
-            # under /api/ - without this check, a typo'd or removed API
-            # endpoint would silently return the HTML app shell (200)
-            # instead of a real 404.
-            if full_path.startswith("api/"):
-                raise not_found()
-            # Any real static file (favicon.ico, robots.txt, ...) is served
-            # as-is; everything else - including client-side routes like
-            # /projects/abc/board, which aren't real files - falls back to
-            # the app shell so TanStack Router can take over.
-            candidate = (FRONTEND_DIR / full_path).resolve()
-            if full_path and FRONTEND_DIR in candidate.parents and candidate.is_file():
-                return FileResponse(candidate)
-            return FileResponse(FRONTEND_DIR / "index.html")
+        mount_frontend(app, FRONTEND_DIR)
 
     return app
+
+
+# Vite puts a content hash in every file name under assets/, so a given
+# URL's content never changes - browsers can keep it for good. The HTML
+# shell (index.html) is the opposite: it's what points at the current
+# hashes, so it must be revalidated every time or a deploy wouldn't reach
+# returning visitors.
+IMMUTABLE_CACHE = "public, max-age=31536000, immutable"
+REVALIDATE = "no-cache"
+
+
+class _HashedAssets(StaticFiles):
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        if response.status_code == 200:
+            response.headers["Cache-Control"] = IMMUTABLE_CACHE
+        return response
+
+
+def mount_frontend(app: FastAPI, frontend_dir: Path) -> None:
+    app.mount("/assets", _HashedAssets(directory=frontend_dir / "assets"), name="frontend-assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def serve_frontend(full_path: str) -> FileResponse:
+        # This catches literally any unmatched path, including ones
+        # under /api/ - without this check, a typo'd or removed API
+        # endpoint would silently return the HTML app shell (200)
+        # instead of a real 404.
+        if full_path.startswith("api/"):
+            raise not_found()
+        # Any real static file (favicon.ico, robots.txt, ...) is served
+        # as-is; everything else - including client-side routes like
+        # /projects/abc/board, which aren't real files - falls back to
+        # the app shell so TanStack Router can take over.
+        candidate = (frontend_dir / full_path).resolve()
+        if full_path and frontend_dir in candidate.parents and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(frontend_dir / "index.html", headers={"Cache-Control": REVALIDATE})
 
 
 app = create_app()
