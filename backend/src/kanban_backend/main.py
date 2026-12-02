@@ -9,6 +9,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -68,6 +69,12 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    # The JS bundle, index.html and large JSON lists (board data, task
+    # lists, activity) compress several-fold. Below 1 KB it isn't worth
+    # the CPU, and clients that don't send Accept-Encoding: gzip get the
+    # plain response as before.
+    app.add_middleware(GZipMiddleware, minimum_size=1000)
 
     @app.middleware("http")
     async def db_session_middleware(request: Request, call_next):
