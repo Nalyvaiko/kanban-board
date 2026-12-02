@@ -1,0 +1,16 @@
+# Check text files out with LF line endings on every OS.
+#
+# Everything in the repo is already stored with LF, but Git for Windows'
+# default (core.autocrlf=true) checks it out as CRLF - and the frontend's
+# prettier config then flags every line of every file ("Delete ␍"), shell
+# scripts get a CR on each line, and so on. With this, Windows checkouts
+# match what CI and Linux/macOS see.
+* text=auto eol=lf
+
+# Never touch binary files.
+*.ico binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.woff binary
+*.woff2 binary
