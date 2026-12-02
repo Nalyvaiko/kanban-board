@@ -20,6 +20,7 @@ import {
 } from "@/lib/task-meta";
 import { api } from "@/services";
 import type { Priority, RelationType, TaskType } from "@/services";
+import { LIMITS } from "@/lib/limits";
 
 const selectClass =
   "h-9 w-full rounded-md border border-input bg-card px-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
@@ -148,6 +149,7 @@ function TaskDetails({
             aria-label="Task title"
             className="mt-1 w-full border-0 bg-transparent font-display text-xl font-semibold focus:outline-none"
             value={title}
+            maxLength={LIMITS.title}
             disabled={!canWrite}
             onChange={(e) => setTitle(e.target.value)}
             onBlur={() => title !== task.title && update.mutate({ title })}
@@ -161,6 +163,7 @@ function TaskDetails({
             <h3 className="mb-2 text-sm font-semibold">Description</h3>
             <Textarea
               value={description}
+              maxLength={LIMITS.description}
               disabled={!canWrite}
               placeholder="Add a description…"
               onChange={(e) => setDescription(e.target.value)}
@@ -391,7 +394,11 @@ function CommentsSection({
               </p>
               {editingId === c.id ? (
                 <div className="mt-1 space-y-2">
-                  <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} />
+                  <Textarea
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    maxLength={LIMITS.comment}
+                  />
                   <div className="flex gap-2">
                     <Button size="sm" onClick={() => edit.mutate(c.id)}>
                       Save
@@ -438,6 +445,7 @@ function CommentsSection({
             aria-label="Add a comment"
             placeholder="Add a comment…"
             value={body}
+            maxLength={LIMITS.comment}
             onChange={(e) => setBody(e.target.value)}
           />
           <Button size="sm" disabled={!body.trim()} onClick={() => add.mutate()}>

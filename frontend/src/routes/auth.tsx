@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth";
+import { LIMITS } from "@/lib/limits";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -72,7 +73,13 @@ function AuthPage() {
           {mode === "register" && (
             <div className="space-y-1">
               <Label htmlFor="name">Full name</Label>
-              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                maxLength={LIMITS.name}
+              />
             </div>
           )}
           <div className="space-y-1">

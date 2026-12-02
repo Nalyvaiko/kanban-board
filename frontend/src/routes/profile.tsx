@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth";
 import { api } from "@/services";
+import { LIMITS } from "@/lib/limits";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -59,7 +60,12 @@ function ProfilePage() {
         </div>
         <div className="space-y-1">
           <Label htmlFor="displayName">Display name</Label>
-          <Input id="displayName" value={name} onChange={(e) => setName(e.target.value)} />
+          <Input
+            id="displayName"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={LIMITS.name}
+          />
         </div>
         <p className="text-xs text-muted-foreground">
           Signed in with {user.provider === "google" ? "Google" : "email and password"}.

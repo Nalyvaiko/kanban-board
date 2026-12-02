@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { qk, useLabels, useMyRole, useProject } from "@/hooks/use-project-data";
 import { formatDateTime } from "@/lib/task-meta";
 import { api } from "@/services";
+import { LIMITS } from "@/lib/limits";
 
 export const Route = createFileRoute("/projects/$projectId/settings")({
   head: () => ({
@@ -71,12 +72,14 @@ function GeneralSection({ projectId, isAdmin }: { projectId: string; isAdmin: bo
       <Input
         aria-label="Project name"
         value={name}
+        maxLength={LIMITS.name}
         disabled={!isAdmin}
         onChange={(e) => setName(e.target.value)}
       />
       <Textarea
         aria-label="Project description"
         value={description}
+        maxLength={LIMITS.description}
         disabled={!isAdmin}
         onChange={(e) => setDescription(e.target.value)}
       />
@@ -165,6 +168,7 @@ function LabelsSection({ projectId, isAdmin }: { projectId: string; isAdmin: boo
             aria-label="New label name"
             placeholder="New label"
             value={name}
+            maxLength={LIMITS.name}
             onChange={(e) => setName(e.target.value)}
           />
           <Button size="sm" type="submit" disabled={!name.trim()}>

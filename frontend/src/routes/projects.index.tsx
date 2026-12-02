@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { qk } from "@/hooks/use-project-data";
 import { api } from "@/services";
+import { LIMITS } from "@/lib/limits";
 
 export const Route = createFileRoute("/projects/")({
   head: () => ({
@@ -107,6 +108,7 @@ function CreateProjectDialog() {
             aria-label="Project name"
             placeholder="Project name"
             value={name}
+            maxLength={LIMITS.name}
             onChange={(e) => setName(e.target.value)}
           />
           <Input
@@ -120,6 +122,7 @@ function CreateProjectDialog() {
             aria-label="Project description"
             placeholder="Description (optional)"
             value={description}
+            maxLength={LIMITS.description}
             onChange={(e) => setDescription(e.target.value)}
           />
           <Button className="w-full" disabled={!name.trim()} onClick={() => create.mutate()}>

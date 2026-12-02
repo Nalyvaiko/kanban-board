@@ -20,6 +20,7 @@ import {
 } from "@/hooks/use-project-data";
 import { api } from "@/services";
 import type { Column, TaskFilters } from "@/services";
+import { LIMITS } from "@/lib/limits";
 
 export const Route = createFileRoute("/projects/$projectId/board")({
   head: () => ({
@@ -246,6 +247,7 @@ function ColumnLane({
             <Input
               className="h-7 text-sm"
               value={name}
+              maxLength={LIMITS.name}
               autoFocus
               onChange={(e) => setName(e.target.value)}
             />
@@ -347,6 +349,7 @@ function AddColumn({ boardId }: { boardId: string }) {
         aria-label="Column name"
         placeholder="Column name"
         value={name}
+        maxLength={LIMITS.name}
         onChange={(e) => setName(e.target.value)}
       />
       <div className="flex gap-2">
