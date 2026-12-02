@@ -17,6 +17,7 @@ import { useLabels, useMembers } from "@/hooks/use-project-data";
 import { PRIORITIES, TASK_TYPES } from "@/lib/task-meta";
 import { api } from "@/services";
 import type { Column, Priority, TaskType } from "@/services";
+import { LIMITS } from "@/lib/limits";
 
 const selectClass =
   "h-9 w-full rounded-md border border-input bg-card px-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -94,12 +95,14 @@ export function CreateTaskDialog({
             aria-label="Task title"
             placeholder="Task title"
             value={title}
+            maxLength={LIMITS.title}
             onChange={(e) => setTitle(e.target.value)}
           />
           <Textarea
             aria-label="Task description"
             placeholder="Description (optional)"
             value={description}
+            maxLength={LIMITS.description}
             onChange={(e) => setDescription(e.target.value)}
           />
           <div className="grid grid-cols-2 gap-3">
