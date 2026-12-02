@@ -23,6 +23,11 @@ jobs:
       - name: uv sync
         working-directory: backend
         run: uv sync
+      # Rules are in pyproject.toml's [tool.ruff.lint]; ruff is a dev
+      # dependency, so this is the exact version uv.lock pins.
+      - name: ruff
+        working-directory: backend
+        run: uv run ruff check src tests tests_concurrency
       - name: pytest
         working-directory: backend
         run: uv run pytest

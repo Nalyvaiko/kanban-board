@@ -28,10 +28,10 @@ import sys
 from typing import Any
 
 from opentelemetry import trace
+from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
 from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
 from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
 from opentelemetry.sdk.resources import Resource
-from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
 
 # Attributes every stdlib LogRecord already has - anything else present
 # on the record came from a caller's `extra={...}` and belongs in the

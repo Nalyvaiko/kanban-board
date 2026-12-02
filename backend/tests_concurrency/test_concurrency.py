@@ -30,9 +30,9 @@ if ":memory:" in _database_url or not _database_url.startswith("sqlite"):
         allow_module_level=True,
     )
 
-from fastapi.testclient import TestClient  # noqa: E402
+from fastapi.testclient import TestClient
 
-from kanban_backend.main import app  # noqa: E402
+from kanban_backend.main import app
 
 client = TestClient(app, raise_server_exceptions=False)
 
