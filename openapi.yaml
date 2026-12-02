@@ -150,6 +150,17 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+        "429":
+          description: >
+            Too many failed sign-in attempts - 10 for this email, or 50 from
+            this client address, within 15 minutes. Applies even to a
+            correct password until `Retry-After` seconds have passed.
+          headers:
+            Retry-After:
+              schema: { type: integer }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
 
   /auth/google:
     post:
