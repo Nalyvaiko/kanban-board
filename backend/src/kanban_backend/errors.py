@@ -9,6 +9,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from .telemetry import current_trace_id
+
 
 class ApiError(HTTPException):
     """An HTTPException whose JSON body is `{message, status}`."""
@@ -75,6 +77,21 @@ def install_error_handlers(app: FastAPI) -> None:
         ]
         message = _describe_validation_error(exc.errors()[0]) if exc.errors() else "Invalid request"
         return JSONResponse({"message": message, "status": 422, "errors": errors}, status_code=422)
+
+    # Anything unhandled. Without this, Starlette answers with a plain-text
+    # "Internal Server Error" - not the Error schema, and nothing for the
+    # user to quote. The body is deliberately generic (no exception text);
+    # the traceback is still logged, under the same trace id, because
+    # Starlette re-raises after calling this handler.
+    @app.exception_handler(Exception)
+    async def unhandled_error(request: Request, exc: Exception) -> JSONResponse:
+        body: dict[str, object] = {"message": "Something went wrong on our side", "status": 500}
+        trace_id = current_trace_id()
+        headers = None
+        if trace_id:
+            body["traceId"] = trace_id
+            headers = {"X-Trace-Id": trace_id}
+        return JSONResponse(body, status_code=500, headers=headers)
 
 
 def required_text(value: str, message: str) -> str:
