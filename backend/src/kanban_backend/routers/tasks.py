@@ -265,7 +265,12 @@ def update_task(taskId: str, input: UpdateTaskInput, user: User = Depends(auth.g
 def delete_task(taskId: str, user: User = Depends(auth.get_current_user)) -> None:
     task = get_task_or_404(taskId)
     auth.require_contributor(task.projectId, user)
+    project_id, key = task.projectId, task.key
     store.delete_task_cascade(taskId)
+    # The cascade removes the task's own activity, so record the deletion
+    # on the project feed, not linked to the (now gone) task - otherwise a
+    # deleted task vanishes from history without a trace.
+    log_activity(project_id, f"{user.name} deleted {key}", user.id)
 
 
 @router.post("/tasks/{taskId}/move", response_model=Task)
