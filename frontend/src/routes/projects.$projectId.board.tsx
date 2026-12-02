@@ -9,6 +9,7 @@ import { TaskCard } from "@/components/task/task-card";
 import { TaskFilterBar } from "@/components/task/task-filter-bar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { dropTarget } from "@/lib/board-dnd";
 import {
   qk,
   useBoards,
@@ -152,7 +153,9 @@ function BoardPage() {
             onOpen={openTask}
             onDropTask={(taskId) => {
               setOverColumn(null);
-              move.mutate({ taskId, columnId: column.id });
+              // No-op when the card is dropped back on its own column.
+              const target = dropTarget(boardData?.tasks ?? [], taskId, column.id);
+              if (target) move.mutate(target);
             }}
             onDragEnter={() => setOverColumn(column.id)}
             onDragLeave={() => setOverColumn((c) => (c === column.id ? null : c))}
