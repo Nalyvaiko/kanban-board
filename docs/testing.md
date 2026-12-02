@@ -1,6 +1,6 @@
 # Testing
 
-Five layers, each a different tradeoff between speed and realism. Run the fastest
+Six layers, each a different tradeoff between speed and realism. Run the fastest
 layer that would actually catch the bug you're worried about.
 
 ## Backend unit/API tests - pytest
@@ -40,6 +40,17 @@ can.
 - Runner: Vitest. Location: `frontend/`.
 - Command: `cd frontend && npx vitest run` (or `make test-frontend`).
 
+## On-call responder tests - unittest
+
+- Runner: stdlib `unittest`, like `on-call-engineer/poll.py` itself - nothing
+  to install. Location: `on-call-engineer/test_poll.py`.
+- Covers the dispatch logic (one agent at a time, the flapping-alert
+  cooldown, reaping finished agents, the state file) and the agent prompt,
+  with alerts passed in directly and agent processes faked - no Grafana or
+  real agent involved.
+- Command: `python3 -m unittest discover -s on-call-engineer` (or
+  `make test-on-call`). Part of `make test`, and run in CI's backend job.
+
 ## Integration tests - real Docker Compose stack
 
 - Builds the real image and drives the real `docker-compose.yaml` (app + real
@@ -64,7 +75,7 @@ request - only once all of that passes does `deploy-dev` run.
 
 ## Verifying infrastructure and observability work
 
-None of the five layers above touch CloudFormation, the CI/CD workflows
+None of the six layers above touch CloudFormation, the CI/CD workflows
 themselves, or the observability stack - there is no automated test suite for
 those. Verify them the way this project's own history actually did (see the
 DevOps Engineer and SRE docs in `team/`): `cfn-lint` / `actionlint` / `shellcheck`
