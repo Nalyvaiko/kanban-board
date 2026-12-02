@@ -30,7 +30,7 @@ from .routers import (
     users,
 )
 from .security_headers import install_security_headers
-from .seed import seed_demo_data
+from .seed import lock_private_demo_accounts, seed_demo_data
 from .store import store
 from .telemetry import setup_telemetry
 
@@ -135,5 +135,9 @@ init_db()
 # an already-seeded DB) doesn't recreate the demo accounts/projects.
 if not store.users.any():
     seed_demo_data(store)
+    SessionLocal.commit()
+# Databases seeded before the private demo accounts got their own password
+# still accept the published one for them - fix that once, at startup.
+if lock_private_demo_accounts(store):
     SessionLocal.commit()
 SessionLocal.remove()

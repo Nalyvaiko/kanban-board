@@ -43,6 +43,11 @@ services:
       # working standalone, e.g. in CI's integration/e2e test jobs,
       # whether or not that stack happens to be running).
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      # Password for the seeded demo accounts that can change things
+      # (alice/bob/dave - see backend seed.py). Unset means random and
+      # unknown, which is what a real deploy wants; the integration/e2e
+      # test stacks set it so they can sign in as those accounts.
+      DEMO_PRIVATE_PASSWORD: ${DEMO_PRIVATE_PASSWORD:-}
     # Lets OTEL_EXPORTER_OTLP_ENDPOINT above resolve host.docker.internal
     # on Linux too (Docker Desktop already does this without help).
     extra_hosts:
