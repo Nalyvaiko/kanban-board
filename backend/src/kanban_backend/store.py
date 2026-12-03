@@ -321,6 +321,10 @@ class Store:
         for task in self.tasks.where(Task.projectId == project_id, Task.assigneeId == user_id):
             task.assigneeId = None
 
+    def tokens_for_user(self, user_id: str) -> list[str]:
+        """Every active session token belonging to `user_id`."""
+        return list(SessionLocal.scalars(select(Token.token).where(Token.userId == user_id)))
+
 
 # Single process-wide instance. Its collections route to a request-scoped
 # SQLAlchemy session (see db.py), so this is safe to share across requests.

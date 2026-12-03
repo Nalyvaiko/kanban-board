@@ -28,7 +28,13 @@ demo project, users, boards, and tasks so the frontend has something to look
 at immediately. Restarting against an already-seeded database (the normal
 case now that data persists) skips seeding.
 
-Seeded accounts (all use the password `password123`):
+Seeded accounts. Only `carol` (read-only) uses the published password
+`password123`. `alice`, `bob` and `dave` can change things, so their
+password is `DEMO_PRIVATE_PASSWORD` if set (e.g.
+`DEMO_PRIVATE_PASSWORD=password123 uv run uvicorn ...` locally - the
+integration/e2e test stacks do the same), and otherwise random and
+unknown. A database seeded before this rule existed is fixed at startup:
+those three accounts get a new password and their sessions are ended.
 
 | Email               | Role(s)                                              |
 | ------------------- | ----------------------------------------------------- |
