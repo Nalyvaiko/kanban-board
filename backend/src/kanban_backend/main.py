@@ -58,6 +58,18 @@ ALL_ROUTERS = (
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Mini Jira API", version="1.0.0")
+    # The JS bundle, index.html and large JSON lists (board data, task
+    # lists, activity) compress several-fold. Below 1 KB it isn't worth
+    # the CPU, and clients that don't send Accept-Encoding: gzip get the
+    # plain response as before.
+    #
+    # Added first on purpose, so it's the innermost middleware: it then
+    # sees each route's own response, with its Content-Length. An
+    # @app.middleware("http") layer inside it would hand it a streamed
+    # body of unknown size instead, and every response - even a 50-byte
+    # one - would get gzipped and lose its Content-Length.
+    app.add_middleware(GZipMiddleware, minimum_size=1000)
+
     install_error_handlers(app)
 
     setup_telemetry(app)
@@ -69,12 +81,6 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-
-    # The JS bundle, index.html and large JSON lists (board data, task
-    # lists, activity) compress several-fold. Below 1 KB it isn't worth
-    # the CPU, and clients that don't send Accept-Encoding: gzip get the
-    # plain response as before.
-    app.add_middleware(GZipMiddleware, minimum_size=1000)
 
     @app.middleware("http")
     async def db_session_middleware(request: Request, call_next):
