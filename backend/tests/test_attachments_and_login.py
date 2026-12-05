@@ -3,7 +3,11 @@ from __future__ import annotations
 import pytest
 
 from kanban_backend import auth
-from kanban_backend.routers.attachments import MAX_FILE_SIZE, MAX_FILENAME_LENGTH, _clean_filename
+from kanban_backend.routers.attachments import (
+    MAX_FILE_SIZE,
+    MAX_FILENAME_LENGTH,
+    _clean_filename,
+)
 
 
 def _task(client, admin):
