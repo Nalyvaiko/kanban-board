@@ -29,7 +29,9 @@ _INVERSE = {
 def list_relations(taskId: str, user: User = Depends(auth.get_current_user)) -> list[RelationWithTask]:
     task = get_task_or_404(taskId)
     auth.require_member(task.projectId, user)
-    relations = store.relations.where(TaskRelation.taskId == taskId)
+    relations = store.relations.where(
+        TaskRelation.taskId == taskId, order_by=(TaskRelation.createdAt, TaskRelation.id)
+    )
     return [relation_with_task(r) for r in relations]
 
 
