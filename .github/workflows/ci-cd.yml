@@ -58,6 +58,11 @@ jobs:
       - name: npm ci
         working-directory: frontend
         run: npm ci
+      # ESLint with the prettier plugin (eslint.config.js) - formatting
+      # problems are errors, so unformatted code can't reach main again.
+      - name: eslint
+        working-directory: frontend
+        run: npm run lint
       - name: vitest
         working-directory: frontend
         run: npx vitest run
