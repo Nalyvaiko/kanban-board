@@ -11,6 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from kanban_backend.main import app
+from kanban_backend.rate_limit import login_failures_by_email, login_failures_by_ip
 from kanban_backend.store import store
 
 
@@ -25,6 +26,8 @@ def client():
     API itself.
     """
     store.reset()
+    login_failures_by_email.reset()
+    login_failures_by_ip.reset()
     with TestClient(app) as test_client:
         yield test_client
     store.reset()
