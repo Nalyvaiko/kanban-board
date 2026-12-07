@@ -90,3 +90,83 @@ groups:
           dashboard_url: /d/kanban-app-metrics/kanban-app-metrics
           __dashboardUid__: kanban-app-metrics
           __panelId__: "4"
+
+      # The general "the app is failing requests" signal - the rule above
+      # only covers task creation. Built on the HTTP server histogram the
+      # FastAPI instrumentation emits for every request (telemetry.py):
+      # with OTEL_SEMCONV_STABILITY_OPT_IN unset that's the
+      # `http.server.duration` instrument (ms), which reaches Prometheus as
+      # http_server_duration_milliseconds_count with an http_status_code
+      # label, plus the service/environment/version labels every metric
+      # gets from resource_to_telemetry_conversion.
+      #
+      # Fires when >5% of requests are 5xx over 5m, sustained for 5m -
+      # but only with real traffic behind it (>= 0.05 req/s, i.e. about 15
+      # requests in the window), so one failed request on an idle night
+      # isn't "100% errors".
+      - uid: kanban-high-server-error-rate
+        title: High server error rate
+        condition: threshold
+        data:
+          - refId: query
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: query
+              editorMode: code
+              expr: >-
+                (
+                  sum by (service_name, deployment_environment, service_version)
+                    (rate(http_server_duration_milliseconds_count{http_status_code=~"5.."}[5m]))
+                  /
+                  sum by (service_name, deployment_environment, service_version)
+                    (rate(http_server_duration_milliseconds_count[5m]))
+                )
+                and
+                sum by (service_name, deployment_environment, service_version)
+                  (rate(http_server_duration_milliseconds_count[5m])) >= 0.05
+              instant: true
+              range: false
+          - refId: threshold
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: "__expr__"
+            model:
+              refId: threshold
+              type: threshold
+              expression: query
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0.05]
+                  operator:
+                    type: and
+                  query:
+                    params: [query]
+                  reducer:
+                    type: last
+                    params: []
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        isPaused: false
+        labels:
+          severity: critical
+          owner: backend
+        annotations:
+          summary: >-
+            {{ $labels.service_name }} ({{ $labels.deployment_environment }},
+            version {{ $labels.service_version }}) is failing more than 5%
+            of requests with a server error (5xx).
+          description: >-
+            A sustained share of 5xx responses means requests are broadly
+            failing - most often a bad deploy (compare the version label
+            with the last deploy), the database being unreachable
+            (/api/health returns 503 then), or an unhandled exception in a
+            common code path (check the app's logs in Loki for tracebacks).
+          owner: backend
+          dashboard_url: /d/kanban-app-metrics/kanban-app-metrics
+          __dashboardUid__: kanban-app-metrics
