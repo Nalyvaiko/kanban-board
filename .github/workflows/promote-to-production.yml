@@ -18,6 +18,7 @@ jobs:
   get-dev-state:
     name: Check dev's current commit and image
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment: dev
     outputs:
       commit_sha: ${{ steps.state.outputs.sha }}
@@ -95,6 +96,7 @@ jobs:
   deploy-to-prod:
     name: Deploy dev's image to production
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     needs: get-dev-state
     environment: production
     # One promotion at a time - two runs started close together would
