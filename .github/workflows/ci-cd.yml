@@ -166,6 +166,14 @@ jobs:
     needs: build-and-push-image
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     environment: dev
+    # One deploy to dev at a time. Without this, two pushes close together
+    # deploy in parallel - both running `docker compose` on the same
+    # instance - and whichever finishes last wins, even if it's the older
+    # commit. Queued instead (a newer push replaces one still waiting),
+    # and never cancelled mid-deploy.
+    concurrency:
+      group: deploy-dev
+      cancel-in-progress: false
     permissions:
       contents: read
     steps:
