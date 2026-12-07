@@ -97,4 +97,21 @@ def setup_telemetry(app: FastAPI) -> None:
     FastAPIInstrumentor.instrument_app(app)
     SQLAlchemyInstrumentor().instrument(engine=engine)
 
+    # Hand the request's trace id back to the client, so "it failed" can
+    # come with the exact id to look up in Tempo, or in the logs (every
+    # log line carries the same trace_id - see logging_config.py).
+    @app.middleware("http")
+    async def add_trace_id_header(request, call_next):
+        response = await call_next(request)
+        trace_id = current_trace_id()
+        if trace_id:
+            response.headers.setdefault("X-Trace-Id", trace_id)
+        return response
+
     setup_logging(resource)
+
+
+def current_trace_id() -> str | None:
+    """The active trace's id as 32 hex characters, or None outside a trace."""
+    context = trace.get_current_span().get_span_context()
+    return f"{context.trace_id:032x}" if context.is_valid else None
