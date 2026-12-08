@@ -1,0 +1,50 @@
+# Weekly dependency/security update PRs for every ecosystem in this repo.
+# Grouped per directory, so each week is at most a handful of PRs rather
+# than one per package; security updates still arrive as soon as they're
+# published, regardless of this schedule. Every PR goes through the same
+# CI as any other change before it can be merged.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /backend
+    schedule: { interval: weekly }
+    groups:
+      backend:
+        patterns: ["*"]
+
+  - package-ecosystem: uv
+    directory: /integration-tests
+    schedule: { interval: weekly }
+    groups:
+      integration-tests:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly }
+    groups:
+      frontend:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /e2e
+    schedule: { interval: weekly }
+    groups:
+      e2e:
+        patterns: ["*"]
+
+  # actions/checkout, setup-uv, setup-node, aws-actions/... in .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # The Dockerfile's node/python base images.
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      docker:
+        patterns: ["*"]
