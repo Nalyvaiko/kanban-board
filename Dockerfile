@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------------------
 # Stage 1: build the frontend into static files with Node.
 # ---------------------------------------------------------------------------
-FROM node:22-slim AS frontend-build
+FROM node:25-slim AS frontend-build
 
 WORKDIR /app/frontend
 
@@ -22,7 +22,7 @@ RUN npm run build \
 # ---------------------------------------------------------------------------
 # Stage 2: the backend, with the built frontend bundled in as static files.
 # ---------------------------------------------------------------------------
-FROM python:3.12-slim AS backend
+FROM python:3.13-slim AS backend
 
 # Installed via uv's own script rather than copying the binary out of a
 # ghcr.io image (the previous approach) - that pull hit a real, if
