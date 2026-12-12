@@ -29,6 +29,7 @@ from .routers import (
     tasks,
     users,
 )
+from .security_headers import install_security_headers
 from .seed import lock_private_demo_accounts, seed_demo_data
 from .store import store
 from .telemetry import setup_telemetry
@@ -58,6 +59,7 @@ ALL_ROUTERS = (
 def create_app() -> FastAPI:
     app = FastAPI(title="Mini Jira API", version="1.0.0")
     install_error_handlers(app)
+    install_security_headers(app)
 
     setup_telemetry(app)
 
