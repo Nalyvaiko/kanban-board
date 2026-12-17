@@ -12,7 +12,10 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in — Mini Jira" },
-      { name: "description", content: "Sign in or create a Mini Jira account to manage your projects." },
+      {
+        name: "description",
+        content: "Sign in or create a Mini Jira account to manage your projects.",
+      },
       { property: "og:title", content: "Sign in — Mini Jira" },
       { property: "og:description", content: "Access your Kanban boards and team projects." },
     ],

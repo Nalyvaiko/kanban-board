@@ -42,9 +42,9 @@ describe("authentication", () => {
   });
 
   it("rejects wrong password", async () => {
-    await expect(
-      api.login({ email: "demo@minijira.app", password: "nope" }),
-    ).rejects.toThrow("Incorrect email or password");
+    await expect(api.login({ email: "demo@minijira.app", password: "nope" })).rejects.toThrow(
+      "Incorrect email or password",
+    );
   });
 
   it("blocks all access when signed out", async () => {
@@ -279,9 +279,7 @@ describe("relations", () => {
 
   it("rejects self-links and duplicates", async () => {
     await asDemo();
-    await expect(api.addRelation("task_101", "task_101", "relates_to")).rejects.toThrow(
-      "itself",
-    );
+    await expect(api.addRelation("task_101", "task_101", "relates_to")).rejects.toThrow("itself");
     await expect(api.addRelation("task_101", "task_105", "relates_to")).rejects.toThrow(
       "already linked",
     );

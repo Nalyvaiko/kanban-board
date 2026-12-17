@@ -14,7 +14,10 @@ export const Route = createFileRoute("/projects/$projectId")({
       { title: "Project — Mini Jira" },
       { name: "description", content: "Kanban board, task list, members and project settings." },
       { property: "og:title", content: "Project — Mini Jira" },
-      { property: "og:description", content: "Track tasks, team members and activity in this project." },
+      {
+        property: "og:description",
+        content: "Track tasks, team members and activity in this project.",
+      },
     ],
   }),
   component: () => (
@@ -69,9 +72,7 @@ function ProjectLayout() {
       <TaskDetailsDialog
         taskId={task ?? null}
         projectId={projectId}
-        onClose={() =>
-          void navigate({ to: ".", search: {}, params: { projectId }, replace: true })
-        }
+        onClose={() => void navigate({ to: ".", search: {}, params: { projectId }, replace: true })}
       />
     </div>
   );

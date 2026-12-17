@@ -62,7 +62,10 @@ function TaskDetails({
   const canWrite = useCanWrite(projectId);
   const { data: members = [] } = useMembers(projectId);
   const { data: labels = [] } = useLabels(projectId);
-  const { data: task } = useQuery({ queryKey: qk.task(taskId), queryFn: () => api.getTask(taskId) });
+  const { data: task } = useQuery({
+    queryKey: qk.task(taskId),
+    queryFn: () => api.getTask(taskId),
+  });
   const { data: board } = useQuery({
     queryKey: qk.boardData(task?.boardId ?? "none"),
     queryFn: () => api.getBoardData(task!.boardId),
@@ -181,7 +184,12 @@ function TaskDetails({
             onChanged={invalidate}
           />
 
-          <CommentsSection taskId={taskId} canWrite={canWrite} comments={comments} onChanged={invalidate} />
+          <CommentsSection
+            taskId={taskId}
+            canWrite={canWrite}
+            comments={comments}
+            onChanged={invalidate}
+          />
 
           <section>
             <h3 className="mb-2 text-sm font-semibold">Activity</h3>
@@ -308,7 +316,9 @@ function TaskDetails({
                 );
               })}
               {labels.length === 0 && (
-                <span className="text-xs text-muted-foreground">No labels in this project yet.</span>
+                <span className="text-xs text-muted-foreground">
+                  No labels in this project yet.
+                </span>
               )}
             </div>
           </Field>
@@ -418,7 +428,9 @@ function CommentsSection({
             </div>
           </li>
         ))}
-        {comments.length === 0 && <li className="text-sm text-muted-foreground">No comments yet.</li>}
+        {comments.length === 0 && (
+          <li className="text-sm text-muted-foreground">No comments yet.</li>
+        )}
       </ul>
       {canWrite && (
         <div className="mt-3 space-y-2">
@@ -477,7 +489,8 @@ function AttachmentsSection({
             <Paperclip className="size-4 text-muted-foreground" />
             <span className="truncate">{a.filename}</span>
             <span className="text-xs text-muted-foreground">
-              {formatBytes(a.fileSize)} · {members.find((m) => m.userId === a.uploadedBy)?.user.name ?? "someone"}
+              {formatBytes(a.fileSize)} ·{" "}
+              {members.find((m) => m.userId === a.uploadedBy)?.user.name ?? "someone"}
             </span>
             {canWrite && (
               <button
