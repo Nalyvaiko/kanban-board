@@ -24,7 +24,7 @@ def get_label_or_404(label_id: str) -> Label:
 def list_labels(projectId: str, user: User = Depends(auth.get_current_user)) -> list[Label]:
     get_project_or_404(projectId)
     auth.require_member(projectId, user)
-    return store.labels.where(Label.projectId == projectId)
+    return store.labels.where(Label.projectId == projectId, order_by=(Label.name, Label.id))
 
 
 @router.post("/projects/{projectId}/labels", status_code=201, response_model=Label)

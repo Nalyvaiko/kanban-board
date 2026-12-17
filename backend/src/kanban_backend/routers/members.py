@@ -95,7 +95,9 @@ def remove_member(projectId: str, userId: str, user: User = Depends(auth.get_cur
 def list_invitations(projectId: str, user: User = Depends(auth.get_current_user)) -> list[Invitation]:
     get_project_or_404(projectId)
     auth.require_admin(projectId, user)
-    return store.invitations.where(Invitation.projectId == projectId)
+    return store.invitations.where(
+        Invitation.projectId == projectId, order_by=(Invitation.createdAt, Invitation.id)
+    )
 
 
 @router.post("/projects/{projectId}/invitations", status_code=201, response_model=Invitation)
@@ -134,7 +136,9 @@ def invite_user(
 def list_my_invitations(user: User = Depends(auth.get_current_user)) -> list[InvitationWithProject]:
     email = user.email.lower()
     mine = store.invitations.where(
-        func.lower(Invitation.email) == email, Invitation.status == InvitationStatus.pending
+        func.lower(Invitation.email) == email,
+        Invitation.status == InvitationStatus.pending,
+        order_by=(Invitation.createdAt, Invitation.id),
     )
     return [invitation_with_project(i) for i in mine]
 
