@@ -61,6 +61,12 @@ jobs:
       - name: vitest
         working-directory: frontend
         run: npx vitest run
+      # Neither Vite's build nor Vitest checks types (both just strip
+      # them), so without this a type error could reach main green.
+      # tsconfig.json has noEmit + strict.
+      - name: typecheck
+        working-directory: frontend
+        run: npm run typecheck
 
   # -- Builds and runs the real docker-compose.yaml stack (see
   # integration-tests/README.md); runs in parallel with e2e-tests. --------
