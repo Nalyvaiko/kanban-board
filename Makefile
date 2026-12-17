@@ -1,4 +1,4 @@
-.PHONY: run run-backend run-frontend install install-backend install-frontend test test-backend test-frontend test-integration test-e2e test-concurrency
+.PHONY: run run-backend run-frontend install install-backend install-frontend test test-backend test-frontend test-integration test-e2e test-concurrency test-on-call
 
 run: run-backend
 
@@ -16,13 +16,17 @@ install-backend:
 install-frontend:
 	cd frontend && npm ci
 
-test: test-backend test-frontend
+test: test-backend test-frontend test-on-call
 
 test-backend:
 	cd backend && uv run pytest
 
 test-frontend:
 	cd frontend && npx vitest run
+
+# Stdlib-only, like on-call-engineer/poll.py itself - nothing to install.
+test-on-call:
+	python3 -m unittest discover -s on-call-engineer
 
 # Slow, and needs Docker running - builds the real image and drives
 # docker-compose.yaml, not just backend/frontend code. Not part of `test`.
