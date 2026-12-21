@@ -320,37 +320,49 @@ class TaskCounter(SQLModel, table=True):
 # ---------------------------------------------------------------------------
 
 
+# Upper bounds on free text, so no single request can store megabytes
+# that every later board/task/activity response then has to carry.
+# Exceeding one is a 422 naming the field (see errors.py). Lower bounds
+# (blank names etc.) are checked in the routes, which return 400.
+MAX_NAME_LENGTH = 100
+MAX_TITLE_LENGTH = 200
+MAX_DESCRIPTION_LENGTH = 20_000
+MAX_COMMENT_LENGTH = 10_000
+MAX_PASSWORD_LENGTH = 1_024
+MAX_TOKEN_LENGTH = 4_096
+
+
 class RegisterInput(BaseModel):
-    name: str
+    name: str = PField(max_length=MAX_NAME_LENGTH)
     email: EmailStr
     # Not constrained with Field(min_length=...) on purpose: the route
     # checks this itself so it can return the spec's 400 instead of
     # FastAPI's default 422 for a body validation failure.
-    password: str
+    password: str = PField(max_length=MAX_PASSWORD_LENGTH)
 
 
 class LoginInput(BaseModel):
     email: EmailStr
-    password: str
+    password: str = PField(max_length=MAX_PASSWORD_LENGTH)
 
 
 class GoogleLoginInput(BaseModel):
-    idToken: str
+    idToken: str = PField(max_length=MAX_TOKEN_LENGTH)
 
 
 class UpdateProfileInput(BaseModel):
-    name: str
+    name: str = PField(max_length=MAX_NAME_LENGTH)
 
 
 class CreateProjectInput(BaseModel):
-    name: str
+    name: str = PField(max_length=MAX_NAME_LENGTH)
     key: str | None = None
-    description: str | None = ""
+    description: str | None = PField(default="", max_length=MAX_DESCRIPTION_LENGTH)
 
 
 class UpdateProjectInput(BaseModel):
-    name: str | None = None
-    description: str | None = None
+    name: str | None = PField(default=None, max_length=MAX_NAME_LENGTH)
+    description: str | None = PField(default=None, max_length=MAX_DESCRIPTION_LENGTH)
 
 
 class AddMemberInput(BaseModel):
@@ -368,15 +380,15 @@ class InviteInput(BaseModel):
 
 
 class CreateBoardInput(BaseModel):
-    name: str
+    name: str = PField(max_length=MAX_NAME_LENGTH)
 
 
 class CreateColumnInput(BaseModel):
-    name: str
+    name: str = PField(max_length=MAX_NAME_LENGTH)
 
 
 class RenameColumnInput(BaseModel):
-    name: str
+    name: str = PField(max_length=MAX_NAME_LENGTH)
 
 
 class ReorderColumnInput(BaseModel):
@@ -387,8 +399,8 @@ class CreateTaskInput(BaseModel):
     projectId: str
     boardId: str
     columnId: str
-    title: str
-    description: str | None = ""
+    title: str = PField(max_length=MAX_TITLE_LENGTH)
+    description: str | None = PField(default="", max_length=MAX_DESCRIPTION_LENGTH)
     type: TaskType = TaskType.task
     priority: Priority = Priority.medium
     assigneeId: str | None = None
@@ -397,8 +409,8 @@ class CreateTaskInput(BaseModel):
 
 
 class UpdateTaskInput(BaseModel):
-    title: str | None = None
-    description: str | None = None
+    title: str | None = PField(default=None, max_length=MAX_TITLE_LENGTH)
+    description: str | None = PField(default=None, max_length=MAX_DESCRIPTION_LENGTH)
     type: TaskType | None = None
     priority: Priority | None = None
     assigneeId: str | None = None
@@ -413,16 +425,16 @@ class MoveTaskInput(BaseModel):
 
 
 class AddCommentInput(BaseModel):
-    body: str
+    body: str = PField(max_length=MAX_COMMENT_LENGTH)
 
 
 class CreateLabelInput(BaseModel):
-    name: str
+    name: str = PField(max_length=MAX_NAME_LENGTH)
     color: str | None = None
 
 
 class RenameLabelInput(BaseModel):
-    name: str
+    name: str = PField(max_length=MAX_NAME_LENGTH)
 
 
 class AddRelationInput(BaseModel):

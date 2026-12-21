@@ -219,7 +219,7 @@ paths:
               type: object
               required: [name]
               properties:
-                name: { type: string }
+                name: { type: string, maxLength: 100 }
       responses:
         "200":
           description: Updated user.
@@ -305,8 +305,8 @@ paths:
             schema:
               type: object
               properties:
-                name: { type: string }
-                description: { type: string }
+                name: { type: string, maxLength: 100 }
+                description: { type: string, maxLength: 20000 }
       responses:
         "200":
           description: Updated.
@@ -599,7 +599,7 @@ paths:
               type: object
               required: [name]
               properties:
-                name: { type: string }
+                name: { type: string, maxLength: 100 }
       responses:
         "201":
           description: Created.
@@ -665,7 +665,7 @@ paths:
               type: object
               required: [name]
               properties:
-                name: { type: string }
+                name: { type: string, maxLength: 100 }
       responses:
         "201":
           description: Created.
@@ -696,7 +696,7 @@ paths:
               type: object
               required: [name]
               properties:
-                name: { type: string }
+                name: { type: string, maxLength: 100 }
       responses:
         "200":
           description: Updated.
@@ -950,7 +950,7 @@ paths:
               type: object
               required: [body]
               properties:
-                body: { type: string }
+                body: { type: string, maxLength: 10000 }
       responses:
         "201":
           description: Created.
@@ -983,7 +983,7 @@ paths:
               type: object
               required: [body]
               properties:
-                body: { type: string }
+                body: { type: string, maxLength: 10000 }
       responses:
         "200":
           description: Updated.
@@ -1118,7 +1118,7 @@ paths:
               type: object
               required: [name]
               properties:
-                name: { type: string }
+                name: { type: string, maxLength: 100 }
                 color:
                   type: string
                   description: CSS color. A default is assigned from a fixed palette when omitted.
@@ -1156,7 +1156,7 @@ paths:
               type: object
               required: [name]
               properties:
-                name: { type: string }
+                name: { type: string, maxLength: 100 }
       responses:
         "200":
           description: Updated.
@@ -1705,11 +1705,11 @@ components:
       type: object
       required: [name, key]
       properties:
-        name: { type: string }
+        name: { type: string, maxLength: 100 }
         key:
           type: string
           description: Normalized to uppercase alphanumerics server-side; falls back to a slug of the name.
-        description: { type: string }
+        description: { type: string, maxLength: 20000 }
 
     CreateTaskInput:
       type: object
@@ -1718,8 +1718,8 @@ components:
         projectId: { type: string }
         boardId: { type: string }
         columnId: { type: string }
-        title: { type: string }
-        description: { type: string }
+        title: { type: string, maxLength: 200 }
+        description: { type: string, maxLength: 20000 }
         type: { $ref: "#/components/schemas/TaskType" }
         priority: { $ref: "#/components/schemas/Priority" }
         assigneeId: { type: string, nullable: true }
@@ -1737,8 +1737,8 @@ components:
       type: object
       description: All fields optional; only supplied fields are changed.
       properties:
-        title: { type: string }
-        description: { type: string }
+        title: { type: string, maxLength: 200 }
+        description: { type: string, maxLength: 20000 }
         type: { $ref: "#/components/schemas/TaskType" }
         priority: { $ref: "#/components/schemas/Priority" }
         assigneeId: { type: string, nullable: true }
