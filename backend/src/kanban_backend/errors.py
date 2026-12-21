@@ -13,8 +13,10 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 class ApiError(HTTPException):
     """An HTTPException whose JSON body is `{message, status}`."""
 
-    def __init__(self, status_code: int, message: str) -> None:
-        super().__init__(status_code=status_code, detail={"message": message, "status": status_code})
+    def __init__(self, status_code: int, message: str, headers: dict[str, str] | None = None) -> None:
+        super().__init__(
+            status_code=status_code, detail={"message": message, "status": status_code}, headers=headers
+        )
 
 
 def not_found(message: str = "Not found") -> ApiError:

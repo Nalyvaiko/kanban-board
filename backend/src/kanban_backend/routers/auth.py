@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Request, Response
 
 from .. import auth
 from ..errors import ApiError, required_text, unauthorized
@@ -14,6 +14,7 @@ from ..models import (
     User,
     utcnow_iso,
 )
+from ..rate_limit import login_failures_by_email, login_failures_by_ip
 from ..store import new_id, store
 
 router = APIRouter(tags=["Auth"])
@@ -46,11 +47,20 @@ def register(input: RegisterInput) -> TokenResponse:
 
 
 @router.post("/auth/login", response_model=TokenResponse)
-def login(input: LoginInput) -> TokenResponse:
+def login(input: LoginInput, request: Request) -> TokenResponse:
+    email_key = input.email.lower()
+    ip_key = request.client.host if request.client else "unknown"
+    wait = max(login_failures_by_email.retry_after(email_key), login_failures_by_ip.retry_after(ip_key))
+    if wait:
+        raise ApiError(429, "Too many failed sign-in attempts - try again later", headers={"Retry-After": str(wait)})
+
     user = store.find_user_by_email(input.email)
     stored_hash = store.credentials.get(user.id) if user else None
     if not auth.verify_password_or_dummy(input.password, stored_hash) or user is None:
+        login_failures_by_email.record_failure(email_key)
+        login_failures_by_ip.record_failure(ip_key)
         raise unauthorized("Incorrect email or password")
+    login_failures_by_email.clear(email_key)
     token = auth.issue_token(user.id)
     return TokenResponse(token=token, user=user)
 
