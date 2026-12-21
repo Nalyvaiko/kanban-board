@@ -71,7 +71,11 @@ Grafana comes with a "Kanban App Metrics" dashboard already provisioned
 (`grafana/provisioning/dashboards/kanban-app-metrics.json`) - open it
 straight from Grafana's home page, no setup needed. It shows the four
 metrics above (current totals as stat panels, trends as time series),
-with **Environment** and **Deployed version** dropdowns at the top that
+plus a row of HTTP panels built from the FastAPI instrumentation's
+request histogram (`http_server_duration_milliseconds_*`): requests per
+second by status code, the share of 5xx responses (with the "High server
+error rate" alert's 5% threshold drawn in), and p50/p95 latency. All of
+it has **Environment** and **Deployed version** dropdowns at the top that
 filter every panel by `deployment_environment`/`service_version` - both
 populated from whatever values have actually been seen, via
 `label_values(...)` queries against the metrics themselves.
