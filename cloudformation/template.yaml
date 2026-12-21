@@ -145,6 +145,18 @@ Resources:
       SecurityGroupIds: [!Ref SecurityGroup]
       IamInstanceProfile: !Ref InstanceProfile
       KeyName: !If [HasKeyName, !Ref KeyName, !Ref "AWS::NoValue"]
+      # IMDSv2 only: the instance metadata service - and so this role's
+      # ECR-pull credentials - needs a session token, which blocks the
+      # classic SSRF trick of getting a server to GET 169.254.169.254.
+      # Hop limit 1 keeps it out of reach of the containers too; nothing in
+      # them uses AWS APIs. The host's AWS CLI (deploy-app.sh's ECR login)
+      # and SSM agent both support IMDSv2. Applied in place, no replacement
+      # - but it needs ec2:ModifyInstanceMetadataOptions on whatever deploys
+      # this stack (granted in github-deploy-user.yaml / github-oidc.yaml).
+      MetadataOptions:
+        HttpTokens: required
+        HttpPutResponseHopLimit: 1
+        HttpEndpoint: enabled
       BlockDeviceMappings:
         - DeviceName: /dev/xvda
           Ebs:
