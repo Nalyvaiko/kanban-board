@@ -57,7 +57,9 @@ async def _measure(file: UploadFile) -> int:
 def list_attachments(taskId: str, user: User = Depends(auth.get_current_user)) -> list[Attachment]:
     task = get_task_or_404(taskId)
     auth.require_member(task.projectId, user)
-    return store.attachments.where(Attachment.taskId == taskId)
+    return store.attachments.where(
+        Attachment.taskId == taskId, order_by=(Attachment.uploadedAt, Attachment.id)
+    )
 
 
 @router.post("/tasks/{taskId}/attachments", status_code=201, response_model=Attachment)

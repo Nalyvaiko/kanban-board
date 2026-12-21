@@ -250,7 +250,9 @@ class Store:
         return self.members.first(ProjectMember.projectId == project_id, ProjectMember.userId == user_id)
 
     def list_members(self, project_id: str) -> list[ProjectMember]:
-        return self.members.where(ProjectMember.projectId == project_id)
+        return self.members.where(
+            ProjectMember.projectId == project_id, order_by=(ProjectMember.createdAt, ProjectMember.id)
+        )
 
     def admin_count(self, project_id: str) -> int:
         return self.members.count(ProjectMember.projectId == project_id, ProjectMember.role == Role.admin)
@@ -265,7 +267,7 @@ class Store:
     # -- boards / columns -----------------------------------------------
 
     def list_boards(self, project_id: str) -> list[Board]:
-        return self.boards.where(Board.projectId == project_id)
+        return self.boards.where(Board.projectId == project_id, order_by=(Board.createdAt, Board.id))
 
     def list_columns(self, board_id: str) -> list[Column]:
         return self.columns.where(Column.boardId == board_id, order_by=(Column.position, Column.id))
@@ -273,7 +275,7 @@ class Store:
     # -- tasks ------------------------------------------------------------
 
     def list_tasks_for_project(self, project_id: str) -> list[Task]:
-        return self.tasks.where(Task.projectId == project_id)
+        return self.tasks.where(Task.projectId == project_id, order_by=(Task.createdAt, Task.id))
 
     def list_tasks_for_column(self, column_id: str) -> list[Task]:
         return self.tasks.where(Task.columnId == column_id, order_by=(Task.position, Task.id))
