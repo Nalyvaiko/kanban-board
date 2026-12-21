@@ -50,6 +50,14 @@ if _is_sqlite:
         # An in-memory SQLite DB is per-connection; pin the engine to a
         # single connection so every thread sees the same database.
         _engine_kwargs["poolclass"] = StaticPool
+else:
+    # A pooled connection to Postgres goes stale whenever the server drops
+    # it - a database restart, failover, or an idle timeout - and without
+    # this, the next request handed that connection fails with a 500
+    # before SQLAlchemy discards it (one failed request per stale pooled
+    # connection). pre_ping checks each connection as it's checked out
+    # (a cheap SELECT 1) and transparently replaces a dead one.
+    _engine_kwargs["pool_pre_ping"] = True
 
 engine = create_engine(DATABASE_URL, **_engine_kwargs)
 
