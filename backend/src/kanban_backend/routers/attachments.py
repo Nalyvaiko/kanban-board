@@ -97,3 +97,4 @@ def delete_attachment(attachmentId: str, user: User = Depends(auth.get_current_u
     task = get_task_or_404(attachment.taskId)
     auth.require_contributor(task.projectId, user)
     store.attachments.pop(attachmentId, None)
+    log_activity(task.projectId, f"{user.name} removed {attachment.filename} from {task.key}", user.id, task.id)
