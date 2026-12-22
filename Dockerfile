@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------------------
 # Stage 1: build the frontend into static files with Node.
 # ---------------------------------------------------------------------------
-FROM node:22-slim AS frontend-build
+FROM node:25-slim AS frontend-build
 
 WORKDIR /app/frontend
 
