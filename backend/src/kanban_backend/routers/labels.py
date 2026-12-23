@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 from fastapi import APIRouter, Depends
 
 from .. import auth
@@ -11,6 +13,23 @@ from .projects import get_project_or_404
 router = APIRouter(tags=["Labels"])
 
 _PALETTE = ["#3b82f6", "#8b5cf6", "#ef4444", "#f97316", "#10b981", "#06b6d4", "#eab308"]
+
+
+_HEX_COLOR = re.compile(r"#(?:[0-9a-f]{3}|[0-9a-f]{6})")
+
+
+def _clean_color(color: str | None) -> str | None:
+    """A label color as lowercase `#rgb`/`#rrggbb`, None if not given.
+
+    The frontend uses it directly as a CSS background color, so anything
+    else would just render as no color at all.
+    """
+    if color is None or not color.strip():
+        return None
+    color = color.strip().lower()
+    if not _HEX_COLOR.fullmatch(color):
+        raise ApiError(400, "Label color must be a hex color such as #3b82f6")
+    return color
 
 
 def get_label_or_404(label_id: str) -> Label:
@@ -41,7 +60,7 @@ def create_label(
         raise ApiError(409, "That label already exists")
 
     existing_count = store.labels.count(Label.projectId == projectId)
-    color = input.color or _PALETTE[existing_count % len(_PALETTE)]
+    color = _clean_color(input.color) or _PALETTE[existing_count % len(_PALETTE)]
     label = Label(id=new_id("label"), projectId=projectId, name=name, color=color)
     store.labels[label.id] = label
     return label
