@@ -29,9 +29,44 @@ def get_project_or_404(project_id: str) -> Project:
     return project
 
 
+MAX_KEY_LENGTH = 10
+
+
 def _slugify_key(name: str) -> str:
     letters = re.sub(r"[^A-Za-z0-9]", "", name).upper()
     return (letters or "PRJ")[:6]
+
+
+def _key_taken(key: str) -> bool:
+    return store.projects.first(Project.key == key) is not None
+
+
+def _project_key(requested: str | None, name: str) -> str:
+    """The key for a new project - the prefix of every task key (WEB-12).
+
+    A key the user typed is cleaned (letters/digits only, uppercased) and
+    must then be 1-10 characters; if it's taken, that's their call to make,
+    so it's a 409. A key derived from the name is the app's own choice, so
+    a clash isn't the user's problem: it gets a number appended instead
+    (DEMO, DEMO2, DEMO3, ...).
+    """
+    if requested is not None and requested.strip():
+        key = re.sub(r"[^A-Z0-9]", "", requested.upper())
+        if not 1 <= len(key) <= MAX_KEY_LENGTH:
+            raise ApiError(400, f"Project key must be 1-{MAX_KEY_LENGTH} letters or digits")
+        if _key_taken(key):
+            raise ApiError(409, "That project key is already in use")
+        return key
+
+    base = _slugify_key(name)
+    if not _key_taken(base):
+        return base
+    suffix = 2
+    while True:
+        candidate = base[: MAX_KEY_LENGTH - len(str(suffix))] + str(suffix)
+        if not _key_taken(candidate):
+            return candidate
+        suffix += 1
 
 
 @router.get("/projects", response_model=list[Project])
@@ -45,9 +80,7 @@ def create_project(input: CreateProjectInput, user: User = Depends(auth.get_curr
     if not name:
         raise ApiError(400, "Project name is required")
 
-    key = re.sub(r"[^A-Z0-9]", "", (input.key or "").upper()) or _slugify_key(name)
-    if store.projects.first(Project.key == key) is not None:
-        raise ApiError(409, "That project key is already in use")
+    key = _project_key(input.key, name)
 
     now = utcnow_iso()
     project = Project(
