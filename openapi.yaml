@@ -1435,6 +1435,13 @@ components:
             properties:
               field: { type: string, description: "Dotted path within the body/query, e.g. `email`." }
               message: { type: string }
+        traceId:
+          type: string
+          description: >
+            Only on a 500 (an unexpected server error, whose message is
+            deliberately generic) - the request's trace id, to quote when
+            reporting it. Every response, success or error, also carries it
+            in the `X-Trace-Id` header.
 
     Role:
       type: string
