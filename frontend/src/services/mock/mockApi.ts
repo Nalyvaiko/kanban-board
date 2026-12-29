@@ -72,9 +72,7 @@ export class MockJiraApi implements JiraApi {
   }
 
   private role(projectId: string, userId = this.session().id): Role {
-    const member = this.db().members.find(
-      (m) => m.projectId === projectId && m.userId === userId,
-    );
+    const member = this.db().members.find((m) => m.projectId === projectId && m.userId === userId);
     if (!member) forbidden("You are not a member of this project");
     return member.role;
   }
@@ -484,7 +482,9 @@ export class MockJiraApi implements JiraApi {
     const db = this.db();
     return tick({
       board,
-      columns: db.columns.filter((c) => c.boardId === boardId).sort((a, b) => a.position - b.position),
+      columns: db.columns
+        .filter((c) => c.boardId === boardId)
+        .sort((a, b) => a.position - b.position),
       tasks: db.tasks.filter((t) => t.boardId === boardId).sort((a, b) => a.position - b.position),
     });
   }
@@ -619,7 +619,11 @@ export class MockJiraApi implements JiraApi {
     db.tasks.push(task);
     this.log(task.projectId, task.id, `created ${task.key}`);
     if (task.assigneeId)
-      this.log(task.projectId, task.id, `assigned ${task.key} to ${this.user(task.assigneeId).name}`);
+      this.log(
+        task.projectId,
+        task.id,
+        `assigned ${task.key} to ${this.user(task.assigneeId).name}`,
+      );
     return tick(task);
   }
 
@@ -699,7 +703,8 @@ export class MockJiraApi implements JiraApi {
     const siblings = db.tasks
       .filter((t) => t.columnId === columnId && t.id !== taskId)
       .sort((a, b) => a.position - b.position);
-    const index = position === undefined ? siblings.length : Math.max(0, Math.min(position, siblings.length));
+    const index =
+      position === undefined ? siblings.length : Math.max(0, Math.min(position, siblings.length));
     task.columnId = columnId;
     siblings.splice(index, 0, task);
     siblings.forEach((t, i) => (t.position = i));

@@ -14,7 +14,10 @@ export const Route = createFileRoute("/projects/$projectId/settings")({
   head: () => ({
     meta: [
       { title: "Project settings — Mini Jira" },
-      { name: "description", content: "Rename the project, manage labels and view activity history." },
+      {
+        name: "description",
+        content: "Rename the project, manage labels and view activity history.",
+      },
       { property: "og:title", content: "Project settings — Mini Jira" },
       { property: "og:description", content: "Configure labels and project details." },
     ],
@@ -218,10 +221,14 @@ function ActivitySection({ projectId }: { projectId: string }) {
         {activity.map((a) => (
           <li key={a.id} className="text-sm">
             <span className="font-medium">{a.actor.name}</span> {a.message}
-            <span className="ml-2 text-xs text-muted-foreground">{formatDateTime(a.createdAt)}</span>
+            <span className="ml-2 text-xs text-muted-foreground">
+              {formatDateTime(a.createdAt)}
+            </span>
           </li>
         ))}
-        {activity.length === 0 && <li className="text-sm text-muted-foreground">No activity yet.</li>}
+        {activity.length === 0 && (
+          <li className="text-sm text-muted-foreground">No activity yet.</li>
+        )}
       </ul>
     </section>
   );

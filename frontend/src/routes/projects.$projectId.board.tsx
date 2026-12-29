@@ -161,9 +161,7 @@ function BoardPage() {
             onDragLeave={() => setOverColumn((c) => (c === column.id ? null : c))}
           />
         ))}
-        {role === "admin" && board && (
-          <AddColumn boardId={board.id} />
-        )}
+        {role === "admin" && board && <AddColumn boardId={board.id} />}
       </div>
     </div>
   );
@@ -279,7 +277,9 @@ function ColumnLane({
               aria-label={`Delete ${column.name}`}
               className="p-1 text-muted-foreground hover:text-destructive"
               onClick={() => {
-                if (window.confirm(`Delete column "${column.name}"? Tasks move to the first column.`))
+                if (
+                  window.confirm(`Delete column "${column.name}"? Tasks move to the first column.`)
+                )
                   remove.mutate();
               }}
             >

@@ -59,7 +59,9 @@ function Landing() {
         </p>
         <div className="mt-8 flex justify-center gap-3">
           <Button asChild size="lg">
-            <Link to={user ? "/dashboard" : "/auth"}>{user ? "Go to dashboard" : "Get started"}</Link>
+            <Link to={user ? "/dashboard" : "/auth"}>
+              {user ? "Go to dashboard" : "Get started"}
+            </Link>
           </Button>
         </div>
       </section>
