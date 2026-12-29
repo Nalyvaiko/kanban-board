@@ -60,15 +60,28 @@ def verify_password_or_dummy(password: str, stored: str | None) -> bool:
     return verify_password(password, stored)
 
 
+# Session tokens are stored only as a SHA-256 hash, so a copy of the
+# database (a backup, a leaked SQLite file, someone with DB access) can't be
+# used to take over sessions - the client holds the only copy of the token
+# itself. A plain, unsalted hash is enough here: the token is 256 bits of
+# randomness, so there's nothing to brute-force or look up.
+def token_key(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
 def issue_token(user_id: str, db: Store = store) -> str:
     token = secrets.token_urlsafe(32)
-    db.tokens[token] = user_id
+    db.tokens[token_key(token)] = user_id
     active_sessions.add(1)
     return token
 
 
 def revoke_token(token: str, db: Store = store) -> None:
-    if db.tokens.pop(token, None) is not None:
+    """End a session, given its token - or the key it's stored under
+    (e.g. from listing a user's sessions), or a session stored the old,
+    unhashed way."""
+    removed = db.tokens.pop(token_key(token), None) or db.tokens.pop(token, None)
+    if removed is not None:
         active_sessions.add(-1)
 
 
@@ -77,9 +90,17 @@ def _user_from_credentials(
 ) -> User | None:
     if credentials is None:
         return None
-    user_id = db.tokens.get(credentials.credentials)
+    token = credentials.credentials
+    key = token_key(token)
+    user_id = db.tokens.get(key)
     if user_id is None:
-        return None
+        # Issued before tokens were hashed: still valid, and moved to the
+        # hashed form now, so nobody is signed out by the upgrade and the
+        # plaintext copy doesn't stay in the database.
+        user_id = db.tokens.pop(token, None)
+        if user_id is None:
+            return None
+        db.tokens[key] = user_id
     return db.users.get(user_id)
 
 
