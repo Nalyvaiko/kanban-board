@@ -182,22 +182,43 @@ def get_task(taskId: str, user: User = Depends(auth.get_current_user)) -> Task:
     return task
 
 
+def _user_name(user_id: str) -> str:
+    user = store.users.get(user_id)
+    return user.name if user else "someone"
+
+
+def _label_name(label_id: str) -> str:
+    label = store.labels.get(label_id)
+    return label.name if label else "a label"
+
+
 def _describe_changes(task: Task, input: UpdateTaskInput) -> list[str]:
+    """One activity phrase per change, each naming the task - worded like
+    the spec's own examples ("assigned TASK-101 to John", "added label
+    'backend'", PROJECT-SPEC.md section 24), so the feed says *what* changed,
+    not just that something did. The caller prefixes the actor's name."""
+    key = task.key
     changes = []
     if input.title is not None and input.title != task.title:
-        changes.append("updated the title")
+        changes.append(f"renamed {key}")
     if input.priority is not None and input.priority != task.priority:
-        changes.append(f"changed priority from {task.priority.value} to {input.priority.value}")
+        changes.append(f"changed priority of {key} from {task.priority.value} to {input.priority.value}")
     if input.type is not None and input.type != task.type:
-        changes.append(f"changed type from {task.type.value} to {input.type.value}")
+        changes.append(f"changed type of {key} from {task.type.value} to {input.type.value}")
     if "assigneeId" in input.model_fields_set and input.assigneeId != task.assigneeId:
-        changes.append("changed the assignee")
+        changes.append(f"assigned {key} to {_user_name(input.assigneeId)}" if input.assigneeId else f"unassigned {key}")
     if "dueDate" in input.model_fields_set and input.dueDate != task.dueDate:
-        changes.append("changed the due date" if input.dueDate else "removed the due date")
-    if input.labelIds is not None and set(input.labelIds) != set(task.labelIds):
-        changes.append("updated labels")
+        changes.append(
+            f"set the due date of {key} to {input.dueDate[:10]}" if input.dueDate else f"removed the due date from {key}"
+        )
+    if input.labelIds is not None:
+        before, after = set(task.labelIds), set(input.labelIds)
+        for label_id in [lid for lid in input.labelIds if lid not in before]:
+            changes.append(f'added label "{_label_name(label_id)}" to {key}')
+        for label_id in [lid for lid in task.labelIds if lid not in after]:
+            changes.append(f'removed label "{_label_name(label_id)}" from {key}')
     if input.description is not None and input.description != task.description:
-        changes.append("updated the description")
+        changes.append(f"updated the description of {key}")
     return changes
 
 
@@ -256,7 +277,7 @@ def update_task(taskId: str, input: UpdateTaskInput, user: User = Depends(auth.g
     task.updatedAt = utcnow_iso()
 
     for change in changes:
-        log_activity(task.projectId, f"{user.name} {change} on {task.key}", user.id, task.id)
+        log_activity(task.projectId, f"{user.name} {change}", user.id, task.id)
 
     return task
 
