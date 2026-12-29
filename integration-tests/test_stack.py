@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import re
 import socket
-import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlsplit
@@ -210,19 +209,18 @@ def test_data_survives_the_database_container_being_killed_and_restarted(client:
 
     result = compose("kill", "db")
     assert result.returncode == 0, result.stderr
-    result = compose("up", "-d", "db")
+    # --wait: return only once Postgres's own healthcheck (pg_isready) passes.
+    result = compose("up", "-d", "--wait", "db")
     assert result.returncode == 0, result.stderr
 
-    # The app itself doesn't restart here, so give it a moment to reconnect
-    # once Postgres is accepting connections again rather than asserting
-    # on the very first request back.
-    deadline = time.monotonic() + 60
-    last_response = None
-    while time.monotonic() < deadline:
-        last_response = login(client, email)
-        if last_response.status_code == 200:
-            break
-        time.sleep(1)
-    assert last_response is not None and last_response.status_code == 200, (
-        f"app never recovered after the db container restarted: {last_response.text if last_response else 'no response'}"
-    )
+    # The app didn't restart, so every connection in its pool now points
+    # at the killed server. With pool_pre_ping (db.py) each one is checked
+    # and replaced as it's checked out, so *no* request should fail once
+    # Postgres is up again - not just "eventually recovers". The pool
+    # hands connections out first-in-first-out, so ten requests in a row
+    # cycle through every stale one.
+    for attempt in range(10):
+        response = login(client, email)
+        assert response.status_code == 200, (
+            f"request {attempt + 1} after the db restart failed: {response.status_code} {response.text}"
+        )
