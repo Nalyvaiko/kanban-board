@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func
 
 from .. import auth
+from ..activity_log import log_activity
 from ..errors import ApiError, forbidden, not_found
 from ..models import (
     AddMemberInput,
@@ -53,7 +54,13 @@ def add_member(
         createdAt=utcnow_iso(),
     )
     store.members[member.id] = member
+    log_activity(projectId, f"{user.name} added {target.name} to the project as {input.role.value}", user.id)
     return member_with_user(member)
+
+
+def _name(user_id: str) -> str:
+    target = store.users.get(user_id)
+    return target.name if target else "a former user"
 
 
 def _get_member_or_404(project_id: str, user_id: str) -> ProjectMember:
@@ -74,6 +81,12 @@ def update_member_role(
     if member.role == Role.admin and input.role != Role.admin and store.admin_count(projectId) <= 1:
         raise ApiError(400, "A project needs at least one admin")
 
+    if input.role != member.role:
+        log_activity(
+            projectId,
+            f"{user.name} changed {_name(userId)}'s role from {member.role.value} to {input.role.value}",
+            user.id,
+        )
     member.role = input.role
     return member_with_user(member)
 
@@ -89,6 +102,7 @@ def remove_member(projectId: str, userId: str, user: User = Depends(auth.get_cur
 
     store.members.pop(member.id, None)
     store.unassign_user_in_project(projectId, userId)
+    log_activity(projectId, f"{user.name} removed {_name(userId)} from the project", user.id)
 
 
 @router.get("/projects/{projectId}/invitations", response_model=list[Invitation])
@@ -173,4 +187,5 @@ def accept_invitation(invitationId: str, user: User = Depends(auth.get_current_u
             createdAt=utcnow_iso(),
         )
         store.members[member.id] = member
+        log_activity(invitation.projectId, f"{user.name} joined the project as {invitation.role.value}", user.id)
     invitation.status = InvitationStatus.accepted
